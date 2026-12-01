@@ -1,0 +1,1 @@
+SQL MySQL: instalação, tipos, UNSIGNED, FKs, hashes de demonstração, listagens e dois PDFs conferidos.

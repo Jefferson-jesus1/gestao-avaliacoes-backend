@@ -1,0 +1,117 @@
+{
+  "info": {
+    "name": "TDE1 - Gestão de Avaliações",
+    "description": "Coleção para demonstrar autenticação JWT e gestão de usuários do TDE1.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "base_url", "value": "http://127.0.0.1:5000/api/v1"},
+    {"key": "token", "value": ""},
+    {"key": "usuario_id", "value": "3"}
+  ],
+  "item": [
+    {
+      "name": "01 - Login Admin",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@tde.local\",\n  \"senha\": \"Admin@123\"\n}"
+        },
+        "url": "{{base_url}}/auth/login"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Login retornou 200', function () { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "if (body.token) pm.collectionVariables.set('token', body.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Listar Usuários Paginado",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Authorization", "value": "Bearer {{token}}", "type": "text"}],
+        "url": "{{base_url}}/usuarios?page=1&per_page=10"
+      }
+    },
+    {
+      "name": "03 - Criar Usuário",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Authorization", "value": "Bearer {{token}}", "type": "text"},
+          {"key": "Content-Type", "value": "application/json"}
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"novo.autor@tde.local\",\n  \"nome\": \"Novo Autor\",\n  \"tipo\": \"autor\",\n  \"senha\": \"Senha@123\"\n}"
+        },
+        "url": "{{base_url}}/usuarios"
+      }
+    },
+    {
+      "name": "04 - Meus Dados",
+      "request": {
+        "method": "GET",
+        "header": [{"key": "Authorization", "value": "Bearer {{token}}", "type": "text"}],
+        "url": "{{base_url}}/usuarios/me"
+      }
+    },
+    {
+      "name": "05 - Atualizar Próprio Usuário",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {"key": "Authorization", "value": "Bearer {{token}}", "type": "text"},
+          {"key": "Content-Type", "value": "application/json"}
+        ],
+        "body": {"mode": "raw", "raw": "{\n  \"nome\": \"Administrador Atualizado\"\n}"},
+        "url": "{{base_url}}/usuarios/1"
+      }
+    },
+    {
+      "name": "06 - Alterar Minha Senha",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {"key": "Authorization", "value": "Bearer {{token}}", "type": "text"},
+          {"key": "Content-Type", "value": "application/json"}
+        ],
+        "body": {"mode": "raw", "raw": "{\n  \"senha_atual\": \"Admin@123\",\n  \"nova_senha\": \"AdminNova@123\"\n}"},
+        "url": "{{base_url}}/usuarios/me/senha"
+      }
+    },
+    {
+      "name": "07 - Resetar Senha de Usuário",
+      "request": {
+        "method": "PATCH",
+        "header": [{"key": "Authorization", "value": "Bearer {{token}}", "type": "text"}],
+        "url": "{{base_url}}/usuarios/{{usuario_id}}/reset-senha"
+      }
+    },
+    {
+      "name": "08 - Remover Usuário Sem Conteúdo",
+      "request": {
+        "method": "DELETE",
+        "header": [{"key": "Authorization", "value": "Bearer {{token}}", "type": "text"}],
+        "url": "{{base_url}}/usuarios/{{usuario_id}}"
+      }
+    },
+    {
+      "name": "09 - Tentar Remover Autor Com Conteúdo (deve falhar)",
+      "request": {
+        "method": "DELETE",
+        "header": [{"key": "Authorization", "value": "Bearer {{token}}", "type": "text"}],
+        "url": "{{base_url}}/usuarios/2"
+      }
+    }
+  ]
+}
